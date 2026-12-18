@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Mission Optimization — Tree Knapsack &amp; Greedy Visualizer</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <meta name="description" content="Educational Computer Science algorithm visualization platform comparing Tree Knapsack Dynamic Programming and Greedy Ratio Heuristic under energy constraints." />
+
+  <!-- Typography: retro pixel headings + clean academic body + crisp code mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Purely Decorative Pixel Creatures Wallpaper (populated by js/creatures.js) -->
+  <div id="creature-wallpaper" class="creature-wallpaper" aria-hidden="true"></div>
+
+  <!-- Sticky Navigation Bar (NO GitHub / Social Icons) -->
+  <header class="site-header">
+    <div class="nav-inner">
+      <a href="#home" class="brand" data-page="home" aria-label="Game Mission Optimization Home">
+        <span id="brand-logo-icon" class="brand-icon" aria-hidden="true"></span>
+        <span class="brand-text">
+          <span class="brand-title">GAME MISSION OPTIMIZATION</span>
+          <span class="brand-sub">Advanced Algorithms Lab</span>
+        </span>
+      </a>
+
+      <nav aria-label="Primary navigation">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="#home" class="nav-link active" data-page="home">Home</a></li>
+          <li><a href="#source" class="nav-link" data-page="source">Source Code</a></li>
+          <li><a href="#dp" class="nav-link" data-page="dp">Dynamic Programming</a></li>
+          <li><a href="#greedy" class="nav-link" data-page="greedy">Greedy Algorithm</a></li>
+          <li><a href="#comparison" class="nav-link" data-page="comparison">Comparison</a></li>
+          <li><a href="#about" class="nav-link" data-page="about">About</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="anim-toggle-btn" class="anim-toggle" aria-pressed="false" title="Toggle animations for comfort or accessibility">
+          <span class="anim-dot" aria-hidden="true"></span>
+          <span id="anim-toggle-label" class="anim-label-long">ANIM: ACTIVE</span>
+        </button>
+        <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main">
+
+    <!-- =====================================================
+         PAGE 1: HOME
+         ===================================================== -->
+    <section id="page-home" class="page-section active" aria-labelledby="hero-heading">
+      <div class="container">
+        <div class="hero-grid">
+          <!-- Left Column: Hero Text -->
+          <div>
+            <div class="eyebrow">UNIVERSITY RESEARCH PROJECT | ADVANCED ALGORITHMS</div>
+            <h1 id="hero-heading" class="hero-title" aria-label="Game Mission Optimization">
+              <span class="line-pink" data-reveal-line="GAME MISSION">GAME MISSION</span>
+              <span class="line-yellow" data-reveal-line="OPTIMIZATION">OPTIMIZATION</span><span id="hero-cursor" class="pixel-cursor" aria-hidden="true"></span>
+            </h1>
+            <div id="hero-title-bar" class="hero-title-bar" aria-hidden="true"></div>
+            <p class="hero-subtitle hero-seq">
+              "Exploring Optimal Mission Selection Through Tree Knapsack and Greedy Algorithms."
+            </p>
+            <p class="hero-desc hero-seq">
+              An educational algorithm visualization platform comparing Dynamic Programming and Greedy approaches to maximizing total <span class="er-icon">🏆</span> rewards under <span class="er-icon">⚡</span> energy constraints while respecting hierarchical mission dependencies.
+            </p>
+
+            <div class="hero-cta hero-seq">
+              <button type="button" class="btn btn-cyan" data-page="dp">Explore Algorithms <span class="btn-arrow">→</span></button>
+              <button type="button" class="btn btn-pink" data-page="comparison">View Comparison</button>
+            </div>
+
+            <div class="hero-badges hero-seq">
+              <span class="badge">Input: <strong>Dependency Tree</strong></span>
+              <span class="badge"><span class="er-icon">⚡</span> Capacity: <strong>Energy Budget</strong></span>
+              <span class="badge">Problem: <strong>Tree Knapsack</strong></span>
+              <span class="badge">DP Complexity: <strong>O(N · B²)</strong></span>
+            </div>
+          </div>
+
+          <!-- Right Column: Mission Dependency Tree Card -->
+          <div class="tree-card" aria-label="Example mission dependency tree">
+            <div class="tree-card-head">
+              <div>
+                <div class="tree-card-title">MISSION DEPENDENCY TREE</div>
+                <div id="hero-tree-sub" class="tree-card-sub">[Root] – [Level 1] – [Level 2] · Example Data</div>
+              </div>
+              <div class="tree-card-tabs" role="tablist" aria-label="Preview tree presets">
+                <button type="button" class="tree-tab-btn active" data-hero-tree="main">Main (6)</button>
+                <button type="button" class="tree-tab-btn" data-hero-tree="trap">Trap (4)</button>
+                <button type="button" class="tree-tab-btn" data-hero-tree="campaign">Example (8)</button>
+              </div>
+            </div>
+            <div id="hero-tree-svg" class="tree-svg-wrap"></div>
+            <div id="hero-tree-footer" class="tree-card-footer"></div>
+          </div>
+        </div>
+
+        <!-- Dedicated Academic Information Section -->
+        <div class="academic-panel" aria-label="Project student and supervision acknowledgment">
+          <div class="academic-kicker">Academic Project Acknowledgment</div>
+          <div class="academic-grid">
+            <div>
+              <div class="academic-block-label">Project Student</div>
+              <h2 class="student-name">Mariam Mohammed Reda Ashour</h2>
+              <span class="student-id">Student ID: 812761154</span>
+            </div>
+            <div class="academic-divider" aria-hidden="true"></div>
+            <div>
+              <div class="academic-block-label">Under the Supervision of</div>
+              <div class="supervisor-list">
+                <div class="supervisor-card">
+                  <span class="supervisor-pip" aria-hidden="true"></span>
+                  <span class="supervisor-name">Prof. Mona Elbedwehy</span>
+                </div>
+                <div class="supervisor-card">
+                  <span class="supervisor-pip" aria-hidden="true"></span>
+                  <span class="supervisor-name">Eng. Mohammed Elmasry</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Algorithm Approaches -->
+        <div class="section-head">
+          <h2>ALGORITHM APPROACHES</h2>
+          <p>How both implemented methods select missions under dependency and energy constraints</p>
+        </div>
+
+        <div class="approach-grid">
+          <!-- Card 1: DP -->
+          <article class="approach-card dp">
+            <h3>DYNAMIC PROGRAMMING (TREE KNAPSACK)</h3>
+            <div class="approach-sub">Exact Optimal Solution · Implemented in dynamic.py</div>
+            <ul class="approach-list">
+              <li><span class="approach-bullet" aria-hidden="true"></span><span>Bottom-up tree processing with state merging across parent and child subtrees.</span></li>
+              <li><span class="approach-bullet" aria-hidden="true"></span><span>Computes optimal knapsack tables <code>dp[0..B]</code> storing maximum reward and selected mission lists for each exact energy cost.</span></li>
+              <li><span class="approach-bullet" aria-hidden="true"></span><span>Finds the mathematically maximum possible reward under the given energy budget.</span></li>
+              <li><span class="approach-bullet" aria-hidden="true"></span><span>Strictly respects parent-child mission dependencies and validates against cycles or disconnected nodes.</span></li>
+            </ul>
+            <div class="approach-foot">
+              <span class="badge badge-optimal">OPTIMAL SOLUTION</span>
+              <button type="button" class="btn btn-purple btn-sm" data-page="dp">Open DP Visualizer <span class="btn-arrow">→</span></button>
+            </div>
+          </article>
+
+          <!-- Card 2: Greedy -->
+          <article class="approach-card greedy">
+            <h3>GREEDY ALGORITHM (HEURISTIC)</h3>
+            <div class="approach-sub">Reward-to-Energy Ratio · Implemented in greedy.py</div>
+            <ul class="approach-list">
+              <li><span class="approach-bullet" aria-hidden="true"></span><span>Evaluates available missions using the Reward / Energy (R/E) ratio.</span></li>
+              <li><span class="approach-bullet" aria-hidden="true"></span><span>Selects the affordable available mission with the highest ratio at each step.</span></li>
+              <li><span class="approach-bullet" aria-hidden="true"></span><span>Unlocks a mission's direct children immediately after selecting their parent.</span></li>
+              <li><span class="approach-bullet" aria-hidden="true"></span><span>Fast heuristic approach that does not guarantee global optimality.</span></li>
+            </ul>
+            <div class="approach-foot">
+              <span class="badge badge-heuristic">HEURISTIC APPROACH</span>
+              <button type="button" class="btn btn-pink btn-sm" data-page="greedy">Open Greedy Visualizer <span class="btn-arrow">→</span></button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Real Measured Preview Strip -->
+        <div class="section-head">
+          <h2>BENCHMARK &amp; COMPARISON PREVIEW</h2>
+          <p>Real outputs from the project's Python implementations and verified example data</p>
+        </div>
+
+        <div id="home-preview-strip" class="preview-strip"></div>
+
+        <div style="text-align:center;margin-top:26px;">
+          <button type="button" class="btn btn-cyan" data-page="comparison">Explore Full Comparison &amp; Charts <span class="btn-arrow">→</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PAGE 2: SOURCE CODE
+         ===================================================== -->
+    <section id="page-source" class="page-section" aria-labelledby="source-heading">
+      <div class="container">
+        <div class="page-header">
+          <div class="eyebrow cyan">Verbatim Project Implementations</div>
+          <h1 id="source-heading" class="page-title" style="color:var(--cyan);">SOURCE CODE</h1>
+          <p class="page-lead">
+            Inspect, copy, or download the exact Python files used in this project: <code>dynamic.py</code>, <code>greedy.py</code>, and <code>comparison.py</code>. All unit tests pass without modification.
+          </p>
+        </div>
+
+        <div class="info-banner">
+          <div>
+            <strong>Runtime &amp; Deployment Note:</strong> Static websites (including GitHub Pages) cannot execute Python directly in the browser. To keep this platform interactive without requiring a backend server, the visualizations execute faithful 1-to-1 JavaScript mirrors of the exact Python logic shown below. You can also download and run the original files locally using <code>python dynamic.py</code>, <code>python greedy.py</code>, and <code>python comparison.py</code>.
+          </div>
+        </div>
+
+        <div id="code-tabs" class="code-tabs" role="tablist" aria-label="Python source files"></div>
+        <div class="code-viewer-box">
+          <div class="code-toolbar">
+            <div>
+              <div id="code-file-meta" class="code-file-meta"></div>
+              <div id="code-file-desc" style="font-size:0.8rem;color:var(--text-muted);margin-top:3px;"></div>
+            </div>
+            <div class="code-actions">
+              <button type="button" id="code-copy-btn" class="btn btn-ghost btn-sm">Copy Code</button>
+              <button type="button" id="code-download-btn" class="btn btn-cyan btn-sm">Download .py</button>
+            </div>
+          </div>
+          <div id="code-scroll" class="code-scroll"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PAGE 3: DYNAMIC PROGRAMMING VISUALIZATION
+         ===================================================== -->
+    <section id="page-dp" class="page-section" aria-labelledby="dp-heading">
+      <div id="dp-viz-root" class="container container-wide">
+        <div class="page-header">
+          <div class="eyebrow purple">Exact Optimal Algorithm · dynamic.py</div>
+          <h1 id="dp-heading" class="page-title" style="color:#B7A8FF;">TREE KNAPSACK DP VISUALIZATION</h1>
+          <p class="page-lead">
+            Step through the internal bottom-up execution of <code>tree_knapsack(missions, budget)</code>. Watch how every node initializes <code>dp[energy]</code>, recurses into children, preserves the skip-child copy, merges <code>dp[e1] + child_dp[e2]</code>, and recovers the optimal solution.
+          </p>
+        </div>
+
+        <!-- DP State Definition Banner (shown before visualization) -->
+        <div class="dp-concept-grid" aria-label="DP state definition">
+          <div>
+            <span class="badge badge-optimal" style="margin-bottom:6px;">DP STATE DEFINITION</span>
+            <p style="margin:4px 0 0;color:var(--text-secondary);font-size:0.88rem;">
+              Every node in <code>dynamic.py</code> builds an array of size <code>budget + 1</code> representing its subtree:
+            </p>
+            <div class="dp-state-def">dp[e] = maximum 🏆 reward achievable using exactly ⚡ e energy</div>
+          </div>
+          <ul class="dp-concept-rules">
+            <li>A state is <strong>unreachable</strong> if its value is <code>None</code> (shown as <code>—</code>).</li>
+            <li>The current mission <strong>must be selected</strong> before any of its descendants.</li>
+            <li>A child subtree can always be <strong>skipped</strong> via <code>new_dp = dp.copy()</code>.</li>
+            <li>Child DP tables are <strong>merged</strong> into the current table for all <code>e1 + e2 ≤ budget</code>.</li>
+          </ul>
+        </div>
+
+        <!-- Preset Quick Switch -->
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;">
+          <span class="badge badge-example">EXAMPLE INPUT</span>
+          <button type="button" class="btn btn-ghost btn-sm tree-tab-btn active" data-dp-preset="main">Main Example (6 nodes, B=10 → Optimal 62)</button>
+          <button type="button" class="btn btn-ghost btn-sm tree-tab-btn" data-dp-preset="trap">Greedy Trap (4 nodes, B=7 → Optimal 102)</button>
+          <button type="button" class="btn btn-ghost btn-sm tree-tab-btn" data-dp-preset="campaign">8-Node Example (B=11 → Optimal 73)</button>
+        </div>
+
+        <!-- Collapsible Input Editor -->
+        <details class="editor-collapse">
+          <summary>
+            <span>Edit Mission Tree &amp; Energy Budget</span>
+            <span style="color:var(--text-muted);font-weight:400;">Click to expand ▾</span>
+          </summary>
+          <div id="dp-editor" class="editor-inner"></div>
+        </details>
+
+        <!-- Unclipped DP Workstation: Balanced Top Row + Full-Width DP Tables -->
+        <div class="dp-workstation">
+          <div class="dp-top-row">
+            <!-- A. Mission Dependency Tree -->
+            <div class="panel viz-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">1. MISSION TREE</h2>
+                  <span class="panel-subtitle">Purple: solved · Cyan: active · Yellow: child</span>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div id="dp-stack" class="call-stack"></div>
+                <div id="dp-tree" class="tree-svg-wrap"></div>
+              </div>
+            </div>
+
+            <!-- C. Operation Explanation & Live Calculation Breakdown -->
+            <div class="panel viz-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">3. OPERATION &amp; MATH</h2>
+                  <span class="panel-subtitle">Live state transition breakdown</span>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div id="dp-explain" class="step-explanation" role="status" aria-live="polite" style="margin-bottom:0;"></div>
+                <div id="dp-calc-detail"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- B. Full-Width Interactive DP Tables (zero clipping across all energy states) -->
+          <div class="dp-tables-row">
+            <div class="panel viz-panel">
+              <div class="panel-header">
+                <h2 id="dp-table-title" class="panel-title">2. DP TABLE</h2>
+                <span class="panel-subtitle">Click any cell to inspect its exact reward and mission subset</span>
+              </div>
+              <div class="panel-body">
+                <div id="dp-table"></div>
+
+                <!-- Merge Flow Bridge -->
+                <div id="dp-merge-bridge" class="merge-bridge" style="display:none;"></div>
+
+                <div id="dp-cell-inspector" class="cell-inspector"></div>
+
+                <div class="legend-row">
+                  <span class="legend-item"><span class="legend-swatch" style="background:rgba(11,20,34,0.65);border-style:dashed;border-color:rgba(127,152,176,0.4);"></span>Unreachable (—)</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:rgba(16,42,58,0.8);border-color:rgba(85,199,242,0.5);"></span>Reachable</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:rgba(139,120,230,0.2);border-color:rgba(139,120,230,0.6);"></span>Existing</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:rgba(255,212,71,0.24);border-color:var(--yellow);"></span>Updated</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:rgba(245,139,155,0.18);border-color:var(--pink);"></span>Retained / Child e2</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:rgba(85,199,242,0.24);border-color:var(--cyan);"></span>Source e1</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:rgba(82,224,168,0.24);border-color:var(--green-accent);"></span>Optimal</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="dp-child-panel" class="panel viz-panel" style="display:none;">
+              <div class="panel-header">
+                <h2 id="dp-child-title" class="panel-title">CHILD SUBTREE TABLE</h2>
+                <span class="panel-subtitle">Merged via e1 + e2 ≤ budget</span>
+              </div>
+              <div class="panel-body">
+                <div id="dp-child-table"></div>
+              </div>
+            </div>
+
+            <div id="dp-before-panel" class="panel viz-panel" style="display:none;">
+              <div class="panel-header">
+                <h2 class="panel-title">BEFORE MERGE (SKIP-CHILD SNAPSHOT)</h2>
+                <span class="panel-subtitle">Compare directly with updated table above</span>
+              </div>
+              <div class="panel-body">
+                <div id="dp-before-table"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- D. Natural Flow Playback Controls (never overlaps content) -->
+        <div class="dp-bottom-bar">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+            <div class="viz-btn-group">
+              <button type="button" id="dp-prev" class="btn btn-ghost btn-sm">← Prev Step</button>
+              <button type="button" id="dp-play" class="btn btn-cyan btn-sm">▶ Play</button>
+              <button type="button" id="dp-next" class="btn btn-ghost btn-sm">Next Step →</button>
+              <button type="button" id="dp-reset" class="btn btn-ghost btn-sm">↺ Reset</button>
+            </div>
+            <label class="speed-control">Playback Speed:
+              <select id="dp-speed">
+                <option value="3000">0.5× Slow (3.0s / step)</option>
+                <option value="1800" selected>1× Normal (1.8s / step)</option>
+                <option value="900">2× Fast (0.9s / step)</option>
+                <option value="500">3× Very Fast (0.5s / step)</option>
+              </select>
+            </label>
+          </div>
+          <div class="progress-wrap">
+            <input type="range" id="dp-slider" class="progress-slider" min="0" max="0" value="0" aria-label="DP step scrubber" />
+            <span id="dp-counter" class="step-counter">Step 1 / 1</span>
+          </div>
+        </div>
+
+        <!-- Time and Space Complexity Explanation (Dynamic Programming) -->
+        <section class="complexity-section" aria-labelledby="dp-complexity-heading">
+          <div class="section-head" style="margin:36px 0 18px;text-align:left;">
+            <h2 id="dp-complexity-heading">TIME &amp; SPACE COMPLEXITY — TREE KNAPSACK (dynamic.py)</h2>
+            <p>Where <strong>N</strong> = number of missions, <strong>B</strong> = energy budget, and <strong>H</strong> = tree height (H ≤ N)</p>
+          </div>
+
+          <div class="complexity-grid">
+            <article class="complexity-card purple">
+              <div class="academic-block-label">Time Complexity (DP Merge Core)</div>
+              <div class="complexity-formula">O(N × B²)</div>
+              <ul>
+                <li>Each mission creates a DP table of size <code>B + 1</code> and solves its child subtrees recursively.</li>
+                <li>When merging a child subtree into its parent, nested loops evaluate pairs <code>(e1, e2)</code> with <code>e1 + e2 ≤ B</code>.</li>
+                <li>Across all <code>N − 1</code> parent–child edges, this produces roughly quadratic work in the energy budget per mission.</li>
+              </ul>
+              <div class="complexity-note">
+                <strong>Implementation note:</strong> <code>dynamic.py</code> also copies selected-mission lists on every improving merge (<code>dp[e1][1] + child_dp[e2][1]</code>, up to <code>O(N)</code> per copy) and runs an ancestor walk-up cycle check (<code>O(N × H)</code>, worst-case <code>O(N²)</code> on a chain tree).
+              </div>
+            </article>
+
+            <article class="complexity-card purple">
+              <div class="academic-block-label">Space Complexity (DP Tables Estimate)</div>
+              <div class="complexity-formula">O(N × B)</div>
+              <ul>
+                <li>Each mission stores a DP array containing up to <code>B + 1</code> energy states.</li>
+                <li>Additional memory is used for the tree adjacency lists (<code>O(N)</code>) and the recursion call stack (<code>O(H)</code> ≤ <code>O(N)</code>).</li>
+              </ul>
+              <div class="complexity-note">
+                <strong>Implementation note:</strong> Because each reachable DP cell in <code>dynamic.py</code> directly stores a Python list of selected mission IDs (instead of separate back-pointers), <code>O(N × B)</code> describes the DP-table size estimate only; stored mission lists can add up to an extra factor of <code>N</code> in the worst case.
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PAGE 4: GREEDY VISUALIZATION
+         ===================================================== -->
+    <section id="page-greedy" class="page-section" aria-labelledby="greedy-heading">
+      <div id="greedy-viz-root" class="container container-wide">
+        <div class="page-header">
+          <div class="eyebrow">Reward-to-Energy Ratio Heuristic · greedy.py</div>
+          <h1 id="greedy-heading" class="page-title" style="color:var(--yellow);">GREEDY ALGORITHM VISUALIZATION</h1>
+          <p class="page-lead">
+            Follow how <code>tree_greedy(missions, budget)</code> selects the highest <strong>Reward ÷ Energy</strong> ratio from the unlocked frontier and updates remaining energy. Notice why Greedy is fast but <strong>does not guarantee global optimality</strong>.
+          </p>
+        </div>
+
+        <div class="info-banner warn">
+          <div>
+            <strong>Important Limitation:</strong> Greedy never backtracks and never evaluates future descendant rewards hidden behind low-ratio parent missions. It defaults to the <strong>Greedy Trap</strong> counterexample from <code>comparison.py</code> so you can watch this happen step by step.
+          </div>
+        </div>
+
+        <!-- Preset Quick Switch -->
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;">
+          <span class="badge badge-example">EXAMPLE DATA</span>
+          <button type="button" class="btn btn-ghost btn-sm tree-tab-btn active" data-gr-preset="trap">Greedy Trap (4 nodes, B=7)</button>
+          <button type="button" class="btn btn-ghost btn-sm tree-tab-btn" data-gr-preset="main">Main Example (6 nodes, B=10)</button>
+          <button type="button" class="btn btn-ghost btn-sm tree-tab-btn" data-gr-preset="campaign">8-Node Example (B=11)</button>
+        </div>
+
+        <details class="editor-collapse">
+          <summary>
+            <span>Edit Mission Tree &amp; Energy Budget</span>
+            <span style="color:var(--text-muted);font-weight:400;">Click to expand ▾</span>
+          </summary>
+          <div id="greedy-editor" class="editor-inner"></div>
+        </details>
+
+        <!-- Controls -->
+        <div class="viz-toolbar">
+          <div class="viz-btn-group">
+            <button type="button" id="gr-prev" class="btn btn-ghost btn-sm">← Prev</button>
+            <button type="button" id="gr-play" class="btn btn-pink btn-sm">▶ Play</button>
+            <button type="button" id="gr-next" class="btn btn-ghost btn-sm">Next →</button>
+            <button type="button" id="gr-reset" class="btn btn-ghost btn-sm">↺ Reset</button>
+          </div>
+          <label class="speed-control">Playback Speed:
+            <select id="gr-speed">
+              <option value="3000">0.5× Slow (3.0s / step)</option>
+              <option value="1800" selected>1× Normal (1.8s / step)</option>
+              <option value="900">2× Fast (0.9s / step)</option>
+              <option value="500">3× Very Fast (0.5s / step)</option>
+            </select>
+          </label>
+          <div class="progress-wrap">
+            <input type="range" id="gr-slider" class="progress-slider" min="0" max="0" value="0" aria-label="Greedy step scrubber" />
+            <span id="gr-counter" class="step-counter">Step 1 / 1</span>
+          </div>
+        </div>
+
+        <div id="gr-explain" class="step-explanation" role="status" aria-live="polite"></div>
+
+        <div id="gr-kpi" class="kpi-grid"></div>
+
+        <div class="panel viz-panel" style="margin-bottom:18px;">
+          <div class="panel-header">
+            <h2 class="panel-title">LIVE DECISION BREAKDOWN &amp; ENERGY METER</h2>
+            <span class="panel-subtitle">Why this mission was selected or rejected</span>
+          </div>
+          <div id="gr-decision-detail" class="panel-body"></div>
+        </div>
+
+        <div class="greedy-layout">
+          <div class="panel viz-panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">FRONTIER DEPENDENCY TREE</h2>
+                <span class="panel-subtitle">Shows E, R, and R/E ratio inside each node</span>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div id="gr-tree" class="tree-svg-wrap"></div>
+              <div class="legend-row">
+                <span class="legend-item"><span class="legend-swatch" style="background:#10332C;border-color:var(--green-accent);"></span>Selected</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#312910;border-color:var(--yellow);"></span>Best Ratio</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#102C42;border-color:var(--cyan);"></span>Available</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#301824;border-color:var(--pink);"></span>Unaffordable</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#0C1726;border-color:#3C566E;"></span>Locked</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel viz-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">MISSION RATIO &amp; ELIGIBILITY TABLE</h2>
+              <span class="panel-subtitle">Sorted by Mission ID</span>
+            </div>
+            <div id="gr-table" class="panel-body"></div>
+          </div>
+        </div>
+
+        <!-- Time and Space Complexity Explanation (Greedy Algorithm) -->
+        <section class="complexity-section" aria-labelledby="gr-complexity-heading">
+          <div class="section-head" style="margin:36px 0 18px;text-align:left;">
+            <h2 id="gr-complexity-heading">STRATEGY &amp; COMPLEXITY — GREEDY HEURISTIC (greedy.py)</h2>
+            <p>Verified directly from <code>greedy.py</code> — where <strong>N</strong> = number of missions and <strong>H</strong> = tree height (H ≤ N)</p>
+          </div>
+
+          <div class="complexity-grid">
+            <article class="complexity-card yellow">
+              <div class="academic-block-label">Time Complexity (Actual Implementation)</div>
+              <div class="complexity-formula">O(N²) worst-case</div>
+              <ul>
+                <li><strong>Build tree &amp; connectivity DFS:</strong> <code>O(N)</code> to populate <code>data</code>, <code>children</code>, and verify reachability.</li>
+                <li><strong>Cycle walk-up check:</strong> walks parent pointers from each node → <code>O(N × H)</code>, worst-case <code>O(N²)</code> on a chain tree.</li>
+                <li><strong>Selection loop (no priority queue):</strong> executes up to <code>N</code> times; each pass linearly scans <code>available</code> to filter <code>affordable</code>, calls <code>max()</code> by <code>reward / energy</code>, removes <code>best</code> via <code>list.remove()</code>, and appends its children → <code>O(N²)</code> worst-case total.</li>
+              </ul>
+              <div class="complexity-note">
+                <strong>Note:</strong> Because <code>greedy.py</code> scans Python lists instead of using a heap/priority queue, its worst-case runtime is <code>O(N²)</code>, not <code>O(N log N)</code>.
+              </div>
+            </article>
+
+            <article class="complexity-card yellow">
+              <div class="academic-block-label">Space Complexity &amp; Strategy</div>
+              <div class="complexity-formula">O(N)</div>
+              <ul>
+                <li>Stores <code>data</code>, <code>children</code>, <code>reachable</code>, <code>stack</code>, <code>selected</code>, <code>available</code>, and <code>affordable</code> — each at most <code>O(N)</code>.</li>
+                <li><strong>Strategy:</strong> start at the root → filter available missions that fit remaining energy → pick highest <code>reward / energy</code> → unlock its children → repeat until none fit.</li>
+              </ul>
+              <div class="complexity-note">
+                <strong>Optimality:</strong> Independent of energy budget <code>B</code> in both time and space, making it simple and fast — but it <strong>does not guarantee</strong> the optimal solution.
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PAGE 5: COMPARISON
+         ===================================================== -->
+    <section id="page-comparison" class="page-section" aria-labelledby="cmp-heading">
+      <div class="container container-wide">
+        <div class="page-header">
+          <div class="eyebrow pink">DP vs Greedy Evaluation · comparison.py</div>
+          <h1 id="cmp-heading" class="page-title" style="color:var(--pink);">ALGORITHM COMPARISON</h1>
+          <p class="page-lead">
+            Compare exact Tree Knapsack Dynamic Programming against the Greedy ratio heuristic on the exact same mission tree and energy budget, then inspect multi-trial benchmark charts from <code>comparison.py</code>.
+          </p>
+        </div>
+
+        <!-- Interactive Side-by-Side Controls -->
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;">
+          <span class="badge badge-example">INTERACTIVE INPUT</span>
+          <button type="button" class="btn btn-ghost btn-sm tree-tab-btn active" data-cmp-preset="trap">Greedy Trap (B=7)</button>
+          <button type="button" class="btn btn-ghost btn-sm tree-tab-btn" data-cmp-preset="main">Main Example (B=10)</button>
+          <button type="button" class="btn btn-ghost btn-sm tree-tab-btn" data-cmp-preset="campaign">8-Node Example (B=11)</button>
+          <button type="button" id="cmp-random-tree" class="btn btn-cyan btn-sm">⚄ Generate Random Tree</button>
+        </div>
+
+        <details class="editor-collapse">
+          <summary>
+            <span>Customize Mission Tree &amp; Energy Budget</span>
+            <span style="color:var(--text-muted);font-weight:400;">Click to expand ▾</span>
+          </summary>
+          <div id="cmp-editor" class="editor-inner"></div>
+        </details>
+
+        <!-- Live Energy Budget Slider -->
+        <div class="live-budget-bar">
+          <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--cyan);font-weight:600;">⚡ Live Energy Budget:</span>
+          <input type="range" id="cmp-budget-slider" min="0" max="20" value="7" aria-label="Adjust energy budget live" />
+          <span id="cmp-budget-badge" class="live-budget-badge">B = 7</span>
+          <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-muted);">Drag to re-run both algorithms instantly</span>
+        </div>
+
+        <div id="cmp-verdict" class="verdict-banner"></div>
+
+        <!-- Animated Head-to-Head Bars -->
+        <div class="h2h-panel">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <h2 class="panel-title">HEAD-TO-HEAD COMPARISON BARS</h2>
+            <span class="panel-subtitle">Computed live from your current tree &amp; budget</span>
+          </div>
+          <div id="cmp-h2h-bars" class="h2h-grid"></div>
+        </div>
+
+        <!-- Side-by-Side Algorithm Cards & Dual Trees -->
+        <div class="compare-side-grid">
+          <div class="compare-card dp">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title" style="color:#B7A8FF;">DYNAMIC PROGRAMMING</h2>
+                <span class="panel-subtitle">Exact optimal selection · dynamic.py mirror</span>
+              </div>
+              <span class="badge badge-optimal">OPTIMAL</span>
+            </div>
+            <div id="cmp-dp-metrics" class="compare-metrics"></div>
+            <div id="cmp-dp-tree" class="tree-svg-wrap" style="padding-bottom:16px;"></div>
+          </div>
+
+          <div class="compare-card greedy">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title" style="color:var(--yellow);">GREEDY ALGORITHM</h2>
+                <span class="panel-subtitle">Reward / Energy heuristic · greedy.py mirror</span>
+              </div>
+              <span class="badge badge-heuristic">HEURISTIC</span>
+            </div>
+            <div id="cmp-gr-metrics" class="compare-metrics"></div>
+            <div id="cmp-gr-tree" class="tree-svg-wrap" style="padding-bottom:16px;"></div>
+          </div>
+        </div>
+
+        <!-- Compact Complexity & Trade-off Comparison Table -->
+        <div class="panel viz-panel" style="margin-bottom:28px;">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">COMPLEXITY &amp; TRADE-OFF SUMMARY</h2>
+              <span class="panel-subtitle">Verified against dynamic.py and greedy.py (N = missions, B = budget, H = height)</span>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="data-table-wrap">
+              <table class="data-table comparison-matrix">
+                <thead>
+                  <tr>
+                    <th>Aspect</th>
+                    <th style="color:#C7BCFF;">Dynamic Programming (dynamic.py)</th>
+                    <th style="color:var(--yellow);">Greedy (greedy.py)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Strategy</strong></td>
+                    <td>Tree Knapsack (bottom-up subtree DP &amp; state merging)</td>
+                    <td>Reward/Energy Ratio (linear frontier scan, no priority queue)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Optimality</strong></td>
+                    <td><span class="pill pill-selected">Guaranteed Optimal</span></td>
+                    <td><span class="pill pill-unaffordable">Not Guaranteed</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Time Complexity</strong></td>
+                    <td><code>O(N × B²)</code> merge core<br /><span style="color:var(--text-muted);font-size:0.74rem;">Plus selected-list copies on updates and <code>O(N × H)</code> cycle validation.</span></td>
+                    <td><code>O(N²)</code> worst-case<br /><span style="color:var(--text-muted);font-size:0.74rem;">Up to <code>N</code> iterations scanning <code>available</code> + <code>list.remove()</code> + <code>O(N × H)</code> cycle check.</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Space Complexity</strong></td>
+                    <td><code>O(N × B)</code> DP tables<br /><span style="color:var(--text-muted);font-size:0.74rem;">Estimate excludes mission lists stored directly in DP cells &amp; <code>O(H)</code> call stack.</span></td>
+                    <td><code>O(N)</code><br /><span style="color:var(--text-muted);font-size:0.74rem;">Independent of budget <code>B</code>.</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Main Advantage</strong></td>
+                    <td>Always finds the globally optimal selection under constraints.</td>
+                    <td>Simpler decision process and faster runtime as <code>B</code> grows.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Multi-Trial Benchmark Charts -->
+        <div class="section-head" style="margin-top:48px;">
+          <h2>PERFORMANCE &amp; OPTIMALITY CHARTS</h2>
+          <p id="cmp-bench-label">Verified Python run (python comparison.py, 30 random trees per row)</p>
+        </div>
+
+        <div class="viz-toolbar">
+          <div class="viz-btn-group">
+            <button type="button" class="btn btn-ghost btn-sm tree-tab-btn active" data-bench-src="python">Verified Python Results</button>
+            <button type="button" class="btn btn-ghost btn-sm tree-tab-btn" data-bench-src="live">Live Browser JS Results</button>
+            <button type="button" id="cmp-run-live" class="btn btn-cyan btn-sm">▶ Run Live JS Benchmark</button>
+          </div>
+          <div class="viz-btn-group">
+            <button type="button" class="btn btn-ghost btn-sm tree-tab-btn active" data-bench-slice="bySize">By Tree Size (n=10..120)</button>
+            <button type="button" class="btn btn-ghost btn-sm tree-tab-btn" data-bench-slice="byBudget">By Budget Fraction (10%..60%)</button>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">TOTAL REWARD COMPARISON</h3>
+              <span class="panel-subtitle">Average across random trees</span>
+            </div>
+            <div id="chart-reward" class="panel-body"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">EXECUTION TIME (ms)</h3>
+              <span class="panel-subtitle">Average per tree (runtime grows with n &amp; budget)</span>
+            </div>
+            <div id="chart-time" class="panel-body"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">GREEDY REWARD AS % OF DP</h3>
+              <span class="panel-subtitle">Greedy ÷ DP × 100%</span>
+            </div>
+            <div id="chart-pct" class="panel-body"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">EXACT OPTIMALITY MATCH RATE</h3>
+              <span class="panel-subtitle">% of trees where Greedy matched DP exactly</span>
+            </div>
+            <div id="chart-opt" class="panel-body"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">MEASURED BENCHMARK TABLE</h3>
+            <span class="panel-subtitle">No fabricated values — exact Python run or live browser execution</span>
+          </div>
+          <div id="cmp-bench-table" class="panel-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PAGE 6: ABOUT
+         ===================================================== -->
+    <section id="page-about" class="page-section" aria-labelledby="about-heading">
+      <div class="container">
+        <div class="page-header">
+          <div class="eyebrow cyan">University Research Project Overview</div>
+          <h1 id="about-heading" class="page-title" style="color:var(--white);">ABOUT THIS PROJECT</h1>
+          <p class="page-lead">
+            <strong>Game Mission Optimization</strong> is an educational Computer Science platform illustrating how exact Dynamic Programming and a fast Greedy heuristic behave on the Tree Knapsack Problem with prerequisite mission dependencies.
+          </p>
+        </div>
+
+        <div class="about-grid">
+          <article class="about-card">
+            <h3>PROJECT OVERVIEW</h3>
+            <p>
+              In hierarchical task systems—represented conceptually here with a retro gaming theme—selecting a mission unlocks its dependent child missions. Every mission consumes a limited resource (energy) and grants a value (reward).
+            </p>
+            <p>
+              This platform is purely educational and algorithmic rather than a playable game. Its goal is to make internal data structures, state transitions, and algorithm trade-offs visually transparent.
+            </p>
+          </article>
+
+          <article class="about-card">
+            <h3>PROBLEM DEFINITION (TREE KNAPSACK)</h3>
+            <p>
+              Given a rooted dependency tree <code>T = (V, E)</code> of missions—each with positive integer energy cost <code>e(v)</code> and reward <code>r(v)</code>—and a global energy budget <code>B</code>, choose a connected rooted subset <code>S ⊆ V</code> such that:
+            </p>
+            <div class="formula-box">
+              maximize &Sigma; r(v) for v &isin; S<br />
+              subject to &Sigma; e(v) &le; B &nbsp;and&nbsp; (v &isin; S, v &ne; root) &rArr; parent(v) &isin; S
+            </div>
+            <p>
+              Both implemented solvers validate the input strictly: non-negative budget, unique IDs, positive energy, valid parents, no cycles, exactly one root, and full connectivity.
+            </p>
+          </article>
+
+          <article class="about-card">
+            <h3>DYNAMIC PROGRAMMING (dynamic.py)</h3>
+            <p>
+              Processes the tree bottom-up. For every node <code>u</code>, it builds an array <code>dp[0..B]</code> where <code>dp[e]</code> holds the maximum reward and corresponding mission list achievable inside <code>u</code>'s subtree using <strong>exactly</strong> <code>e</code> energy (or <code>None</code> if unreachable).
+            </p>
+            <div class="formula-box">
+              new_dp = dp.copy() &nbsp;# skip child allowed<br />
+              new_dp[e1 + e2] = max(new_dp[e1 + e2], dp[e1] + child_dp[e2])
+            </div>
+            <p>
+              Because each child subtree merges once into its parent over pairs <code>(e1, e2)</code> with <code>e1 + e2 ≤ B</code>, the implemented merge loop runs in <strong>O(N · B²)</strong> time across the tree (plus mission-list copying overhead) and guarantees the exact optimal reward.
+            </p>
+          </article>
+
+          <article class="about-card">
+            <h3>GREEDY ALGORITHM (greedy.py)</h3>
+            <p>
+              Maintains an <code>available</code> frontier of missions whose parent has already been selected, starting with the root. At each step, it filters for affordable missions and selects the one maximizing the local ratio <code>reward / energy</code>, then unlocks its children.
+            </p>
+            <div class="formula-box">
+              best = argmax_{v &isin; affordable} ( reward(v) / energy(v) )
+            </div>
+            <p>
+              Scanning the frontier each iteration yields <strong>O(N²)</strong> time in the implemented Python code. Because it ignores future rewards tucked behind low-ratio prerequisites (as shown by the Greedy Trap), it offers <strong>no guaranteed optimality or fixed approximation ratio</strong>.
+            </p>
+          </article>
+        </div>
+
+        <article class="about-card" style="margin-bottom:24px;">
+          <h3>WHY COMPARING BOTH MATTERS &amp; PROJECT OBJECTIVES</h3>
+          <ul>
+            <li><strong>Demonstrate Exact vs Heuristic Trade-offs:</strong> Comparing DP and Greedy side-by-side reveals how execution speed contrasts with solution quality as tree size and budget grow.</li>
+            <li><strong>Make Internal State Visible:</strong> Rather than treating algorithms as black boxes, the visualizations expose DP state tables, skip-child copies, ratio evaluations, and frontier unlocks.</li>
+            <li><strong>Expose Local-Optimum Failure Modes:</strong> Counterexamples like the Greedy Trap prove concretely why greedy heuristics cannot substitute for dynamic programming when global optimality is required.</li>
+            <li><strong>Measure Empirically:</strong> Using <code>comparison.py</code>'s seeded random trees, students can inspect real measured reward gaps, match rates, and runtime scaling across sizes and budgets.</li>
+          </ul>
+        </article>
+
+        <!-- Academic Information Repeated Professionally on About Page -->
+        <div class="academic-panel" aria-label="Academic information">
+          <div class="academic-kicker">Academic Information</div>
+          <div class="academic-grid">
+            <div>
+              <div class="academic-block-label">Student</div>
+              <h2 class="student-name">Mariam Mohammed Reda Ashour</h2>
+              <span class="student-id">Student ID: 812761154</span>
+            </div>
+            <div class="academic-divider" aria-hidden="true"></div>
+            <div>
+              <div class="academic-block-label">Under the Supervision of</div>
+              <div class="supervisor-list">
+                <div class="supervisor-card">
+                  <span class="supervisor-pip" aria-hidden="true"></span>
+                  <span class="supervisor-name">Prof. Mona Elbedwehy</span>
+                </div>
+                <div class="supervisor-card">
+                  <span class="supervisor-pip" aria-hidden="true"></span>
+                  <span class="supervisor-name">Eng. Mohammed Elmasry</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>Game Mission Optimization</strong> — Educational Algorithm Visualization Platform</span>
+      <span>Student: <strong>Mariam Mohammed Reda Ashour</strong> (812761154)</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts (plain modular JS, zero frameworks) -->
+  <script src="js/creatures.js"></script>
+  <script src="js/source-data.js"></script>
+  <script src="js/algorithms.js"></script>
+  <script src="js/syntax.js"></script>
+  <script src="js/tree-svg.js"></script>
+  <script src="js/dp-viz.js"></script>
+  <script src="js/greedy-viz.js"></script>
+  <script src="js/comparison-viz.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
